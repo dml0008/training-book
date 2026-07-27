@@ -407,6 +407,7 @@ async function initCloud() {
     seedPelotonOnce();
     seedPickleballOnce();
     seedPilatesOnce();
+    seedDumbbellPreacherCurlOnce();
     restoreSportTypesOnce();
     repairCatalogDataOnce();
     repairPelotonBikeHistoryOnce();

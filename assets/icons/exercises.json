@@ -1153,6 +1153,27 @@
       "instructionsSource": "free-exercise-db"
     },
     {
+      "name": "Dumbbell Preacher Curl",
+      "slug": "dumbbell-preacher-curl",
+      "group": "arms",
+      "equipment": "dumbbell",
+      "primaryMuscle": "biceps",
+      "icon": {
+        "glyph": "biceps-flexed",
+        "file": "assets/icons/glyphs/biceps-flexed.svg",
+        "source": "lucide"
+      },
+      "dbId": null,
+      "photos": null,
+      "instructions": [
+        "Sit at a preacher bench holding a single dumbbell in one hand, upper arm resting flat against the pad with your armpit close to the top edge. Let the arm fully extend so the biceps is stretched. This is your starting position.",
+        "As you exhale, curl the dumbbell up using just your biceps until your forearm is vertical and the biceps is fully contracted. Squeeze and hold for a second.",
+        "As you breathe in, slowly lower the dumbbell back to the starting position, keeping the upper arm pinned to the pad the whole time.",
+        "Complete all reps on one arm, then switch sides. A lighter dumbbell than the barbell version is normal since each arm works alone."
+      ],
+      "instructionsSource": "authored"
+    },
+    {
       "name": "Triceps Pushdown",
       "slug": "triceps-pushdown",
       "group": "arms",

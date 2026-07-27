@@ -3,7 +3,7 @@ const DROPBOX_TOKEN_URL = "https://api.dropboxapi.com/oauth2/token";
 const DROPBOX_UPLOAD_URL = "https://content.dropboxapi.com/2/files/upload";
 const DROPBOX_DOWNLOAD_URL = "https://content.dropboxapi.com/2/files/download";
 const DATA_FILE_PATH = "/04_Technical/06_Side_Projects/Workout and Nutrition App/data/workout-data.json";
-const APP_VERSION = "1.0.41";
+const APP_VERSION = "1.0.42";
 const SOCCER_DURATION_MINUTES = 60;
 
 const STORAGE = {
@@ -34,7 +34,8 @@ const STORAGE = {
   sportTypeFixed: "trainingBookSportTypeFixed",
   catalogDataFixed: "trainingBookCatalogDataFixed",
   pelotonBikeHistoryFixed: "trainingBookPelotonBikeHistoryFixed",
-  pilatesSeeded: "trainingBookPilatesSeeded"
+  pilatesSeeded: "trainingBookPilatesSeeded",
+  dumbbellPreacherCurlSeeded: "trainingBookDumbbellPreacherCurlSeeded"
 };
 
 const screens = Array.from(document.querySelectorAll(".screen"));
@@ -891,6 +892,20 @@ function getStarterExercises() {
     icon: "biceps-flexed",
     photos: { start: "assets/icons/photos/preacher-curl/start.jpg", finish: "assets/icons/photos/preacher-curl/finish.jpg" },
     tags: ["gym"]
+  },
+  {
+    id: "dumbbell-preacher-curl",
+    name: "Dumbbell Preacher Curl",
+    type: "strength",
+    area: "Arms",
+    group: "arms",
+    equipment: "dumbbell",
+    primaryMuscle: "biceps",
+    secondaryMuscles: [],
+    dualStack: false,
+    icon: "biceps-flexed",
+    photos: null,
+    tags: ["home","gym","dumbbells"]
   },
   {
     id: "triceps-pushdown",
@@ -3032,6 +3047,39 @@ function seedPilatesOnce() {
   }
 }
 
+// One-time, additive seed so Dumbbell Preacher Curl shows up alongside the
+// existing barbell/E-Z-bar Preacher Curl (getStarterExercises only seeds
+// brand-new installs, and the V3 merge flag is already set). No source photo
+// exists for this variant, so it uses photos: null and falls back to the
+// shared biceps-flexed glyph, same as other text-only additions. Library-only,
+// guarded by a localStorage flag. Mirrors seedPickleballOnce.
+function seedDumbbellPreacherCurlOnce() {
+  if (localStorage.getItem(STORAGE.dumbbellPreacherCurlSeeded) === "1") return;
+  const data = getLocalData();
+  const library = Array.isArray(data.library) ? data.library.slice() : getStarterExercises();
+  let changed = false;
+  const starter = getStarterExercises().find((ex) => ex.id === "dumbbell-preacher-curl");
+  if (starter && !library.some((item) => item.id === starter.id || item.name.toLowerCase() === starter.name.toLowerCase())) {
+    library.push(starter);
+    changed = true;
+  }
+
+  localStorage.setItem(STORAGE.dumbbellPreacherCurlSeeded, "1");
+  if (!changed) return;
+  data.library = library;
+  data.updatedAt = new Date().toISOString();
+  data.updatedBy = getDeviceId();
+  saveLocalData(data);
+  markPendingData(data);
+  refreshLibrary();
+  renderExercises();
+  renderExercisePicker();
+  renderTodayRoutine();
+  if (navigator.onLine) {
+    uploadWorkoutData(data).then(clearPendingData).catch(() => {});
+  }
+}
+
 // One-time repair: the Edit-exercise modal used to omit the "Sport" type, so
 // saving an edited sport move (e.g. Pickleball or Soccer - opening it just to add
 // photos was enough) silently reset its type to "strength" while KEEPING its
@@ -3515,6 +3563,12 @@ const EXERCISE_INSTRUCTIONS = {
     "As you breathe in, slowly lower the bar until your upper arm is extended and the biceps is fully stretched.",
     "As you exhale, use the biceps to curl the weight up until your biceps is fully contracted and the bar is at shoulder height. Squeeze the biceps hard and hold this position for a second.",
     "Repeat for the recommended amount of repetitions."
+  ],
+  "dumbbell-preacher-curl": [
+    "Sit at a preacher bench holding a single dumbbell in one hand, upper arm resting flat against the pad with your armpit close to the top edge. Let the arm fully extend so the biceps is stretched. This is your starting position.",
+    "As you exhale, curl the dumbbell up using just your biceps until your forearm is vertical and the biceps is fully contracted. Squeeze and hold for a second.",
+    "As you breathe in, slowly lower the dumbbell back to the starting position, keeping the upper arm pinned to the pad the whole time.",
+    "Complete all reps on one arm, then switch sides. A lighter dumbbell than the barbell version is normal since each arm works alone."
   ],
   "triceps-pushdown": [
     "Attach a straight or angled bar to a high pulley and grab with an overhand grip (palms facing down) at shoulder width.",
