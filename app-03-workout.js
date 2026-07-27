@@ -1995,6 +1995,22 @@ function handleTodayWorkoutChange(event) {
     persistActiveWorkoutDraft();
     return;
   }
+  // The add-exercise search box can be open with zero exercises logged yet
+  // (e.g. right after "Start custom workout"), so it must be handled before
+  // the no-active-exercise guard below, not after. Refresh only the results
+  // list so the search field keeps focus and the mobile keyboard stays up;
+  // re-rendering the whole screen here used to recreate the focused input on
+  // every keystroke, which froze the sheet.
+  if (action === "live-add-search") {
+    activeWorkout.addExerciseQuery = input.value;
+    const resultsEl = todayRoutineList.querySelector(".live-add-results");
+    if (resultsEl) {
+      resultsEl.innerHTML = renderLiveAddResults();
+    } else {
+      renderTodayWorkout();
+    }
+    return;
+  }
   if (!exercise) return;
 
   if (action === "set-field") {
@@ -2031,20 +2047,6 @@ function handleTodayWorkoutChange(event) {
     const unit = activeUnits(exercise)[Number(input.dataset.setIndex)];
     if (unit) unit.notes = input.value;
     persistActiveWorkoutDraft();
-    return;
-  }
-
-  if (action === "live-add-search") {
-    activeWorkout.addExerciseQuery = input.value;
-    // Refresh only the results list so the search field keeps focus and the
-    // mobile keyboard stays up. Re-rendering the whole screen here used to
-    // recreate the focused input on every keystroke, which froze the sheet.
-    const resultsEl = todayRoutineList.querySelector(".live-add-results");
-    if (resultsEl) {
-      resultsEl.innerHTML = renderLiveAddResults();
-    } else {
-      renderTodayWorkout();
-    }
     return;
   }
 
