@@ -1032,6 +1032,8 @@ body.in-workout .today-panel {
   min-height: 0;
   overflow: visible;
   gap: 6px;
+  align-content: start;
+  grid-auto-rows: 58px;
 }
 
 .live-add-result {
@@ -1039,7 +1041,8 @@ body.in-workout .today-panel {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 54px;
+  height: 58px;
+  min-height: 58px;
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -1047,6 +1050,7 @@ body.in-workout .today-panel {
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  align-self: start;
 }
 
 .live-add-result-icon {
@@ -1083,6 +1087,17 @@ body.in-workout .today-panel {
   font-size: 12px;
   color: var(--muted);
   text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exercise-list {
+  align-content: start;
+}
+
+.exercise-card {
+  align-self: start;
 }
 
 /* The add-exercise sheet fills the screen as a focused "page", not a small
