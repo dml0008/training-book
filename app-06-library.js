@@ -1351,6 +1351,9 @@ function findExerciseIdByName(name) {
     const pelotonBike = exercises.find((exercise) => exercise.id === "peloton-bike");
     if (pelotonBike) return pelotonBike.id;
   }
+  const aliasId = normalizeExerciseIdForLookup(name);
+  const aliasExercise = getExerciseById(aliasId);
+  if (aliasExercise) return aliasExercise.id;
   return exercises.find((exercise) => exercise.name.toLowerCase() === normalized)?.id || makeSlug(name);
 }
 

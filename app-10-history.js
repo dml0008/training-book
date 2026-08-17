@@ -979,7 +979,7 @@ function renderDetailExercise(entry, index) {
       const meta = CARDIO_METRIC_META[m];
       return `
         <div class="detail-field cardio-field">
-          <label>${escapeHtml(meta.label)}</label>
+          <label>${escapeHtml(meta.labelWithUnit || meta.label)}</label>
           <span class="field-with-unit"><input type="number" min="0" step="${meta.step}" value="${escapeHtml(stats[m] || "")}" data-hfield="${cardioStatField(m)}" placeholder="0"><span class="field-unit">${escapeHtml(meta.unit)}</span></span>
         </div>`;
     }).join("");

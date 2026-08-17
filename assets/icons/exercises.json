@@ -3,7 +3,7 @@
     "description": "Mainstream exercise shortlist for the app. Linework icon per exercise (assets/icons/{slug}.svg); reference photos resolved from Free Exercise DB.",
     "dbLicense": "Unlicense (public domain)",
     "iconStatusLegend": "icon.glyph = shared line glyph; multiple exercises may share one. Swap per-exercise later if desired.",
-    "count": 142,
+    "count": 164,
     "photoSource": "Free Exercise DB (Unlicense / public domain), copied locally",
     "iconSource": "Tabler Icons (MIT) + Lucide biceps-flexed (ISC). Clean line glyphs, mapped by movement/equipment; reused across similar exercises.",
     "instructionsSource": "Free Exercise DB (Unlicense / public domain) by dbId; a few authored locally."
@@ -3695,6 +3695,7 @@
     {
       "name": "Bear Hold",
       "slug": "bear-hold",
+      "type": "timed",
       "group": "core",
       "equipment": "body only",
       "primaryMuscle": "abdominals",
@@ -3706,6 +3707,23 @@
         "Curl your toes under and lift your knees an inch or two off the mat, keeping your back flat and core braced.",
         "Hold the position, keeping your hips level with your shoulders and avoiding any rounding or arching of your spine.",
         "Breathe steadily and hold for the target time."
+      ],
+      "instructionsSource": "authored"
+    },
+    {
+      "name": "Session Length",
+      "slug": "session-length",
+      "type": "timed",
+      "group": "timed",
+      "equipment": "body only",
+      "primaryMuscle": "",
+      "icon": { "glyph": "yoga", "file": "assets/icons/glyphs/yoga.svg", "source": "tabler" },
+      "dbId": null,
+      "photos": null,
+      "instructions": [
+        "Use this as a generic timed entry when the plan calls for a session-length or timed exercise but no specific movement name is available.",
+        "Set the target seconds or minutes before starting.",
+        "Start the timer, complete the planned work, and add a note describing what you actually did."
       ],
       "instructionsSource": "authored"
     },

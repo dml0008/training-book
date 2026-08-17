@@ -408,6 +408,7 @@ async function initCloud() {
     seedPickleballOnce();
     seedPilatesOnce();
     seedDumbbellPreacherCurlOnce();
+    seedTimedExerciseOnce();
     restoreSportTypesOnce();
     repairCatalogDataOnce();
     repairPelotonBikeHistoryOnce();
@@ -539,6 +540,8 @@ async function initCloud() {
         seedPelotonOnce();
         seedPickleballOnce();
         seedPilatesOnce();
+        seedDumbbellPreacherCurlOnce();
+        seedTimedExerciseOnce();
         restoreSportTypesOnce();
         repairCatalogDataOnce();
         repairPelotonBikeHistoryOnce();

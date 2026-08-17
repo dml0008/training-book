@@ -3,7 +3,7 @@ const DROPBOX_TOKEN_URL = "https://api.dropboxapi.com/oauth2/token";
 const DROPBOX_UPLOAD_URL = "https://content.dropboxapi.com/2/files/upload";
 const DROPBOX_DOWNLOAD_URL = "https://content.dropboxapi.com/2/files/download";
 const DATA_FILE_PATH = "/04_Technical/06_Side_Projects/Workout and Nutrition App/data/workout-data.json";
-const APP_VERSION = "1.0.42";
+const APP_VERSION = "1.0.43";
 const SOCCER_DURATION_MINUTES = 60;
 
 const STORAGE = {
@@ -35,7 +35,8 @@ const STORAGE = {
   catalogDataFixed: "trainingBookCatalogDataFixed",
   pelotonBikeHistoryFixed: "trainingBookPelotonBikeHistoryFixed",
   pilatesSeeded: "trainingBookPilatesSeeded",
-  dumbbellPreacherCurlSeeded: "trainingBookDumbbellPreacherCurlSeeded"
+  dumbbellPreacherCurlSeeded: "trainingBookDumbbellPreacherCurlSeeded",
+  timedExerciseSeeded: "trainingBookTimedExerciseSeeded"
 };
 
 const screens = Array.from(document.querySelectorAll(".screen"));
@@ -2588,6 +2589,20 @@ function getStarterExercises() {
     tags: ["home","gym","bodyweight","pilates"]
   },
   {
+    id: "session-length",
+    name: "Session Length",
+    type: "timed",
+    area: "Timed",
+    group: "timed",
+    equipment: "body only",
+    primaryMuscle: "",
+    secondaryMuscles: [],
+    dualStack: false,
+    icon: "yoga",
+    photos: null,
+    tags: ["home","gym","bodyweight","timed"]
+  },
+  {
     id: "pilates-push-up",
     name: "Pilates Push-Up",
     type: "strength",
@@ -3065,6 +3080,37 @@ function seedDumbbellPreacherCurlOnce() {
   }
 
   localStorage.setItem(STORAGE.dumbbellPreacherCurlSeeded, "1");
+  if (!changed) return;
+  data.library = library;
+  data.updatedAt = new Date().toISOString();
+  data.updatedBy = getDeviceId();
+  saveLocalData(data);
+  markPendingData(data);
+  refreshLibrary();
+  renderExercises();
+  renderExercisePicker();
+  renderTodayRoutine();
+  if (navigator.onLine) {
+    uploadWorkoutData(data).then(clearPendingData).catch(() => {});
+  }
+}
+
+// One-time, additive seed for the generic timed/session-length placeholder used
+// by coach imports when they say "timed exercise" without naming a movement.
+// This gives those entries a real library target that opens the timed-hold
+// timer instead of falling through to a removed/missing exercise placeholder.
+function seedTimedExerciseOnce() {
+  if (localStorage.getItem(STORAGE.timedExerciseSeeded) === "1") return;
+  const data = getLocalData();
+  const library = Array.isArray(data.library) ? data.library.slice() : getStarterExercises();
+  let changed = false;
+  const starter = getStarterExercises().find((ex) => ex.id === "session-length");
+  if (starter && !library.some((item) => normalizeExerciseIdForLookup(item.id || item.name) === starter.id)) {
+    library.push(starter);
+    changed = true;
+  }
+
+  localStorage.setItem(STORAGE.timedExerciseSeeded, "1");
   if (!changed) return;
   data.library = library;
   data.updatedAt = new Date().toISOString();
@@ -4367,6 +4413,11 @@ const EXERCISE_INSTRUCTIONS = {
     "Hold the position, keeping your hips level with your shoulders and avoiding any rounding or arching of your spine.",
     "Breathe steadily and hold for the target time."
   ],
+  "session-length": [
+    "Use this as a generic timed entry when the plan calls for a session-length or timed exercise but no specific movement name is available.",
+    "Set the target seconds or minutes before starting.",
+    "Start the timer, complete the planned work, and add a note describing what you actually did."
+  ],
   "pilates-push-up": [
     "Stand tall with feet hip-width apart, then exhale and roll your spine down one vertebra at a time until your hands reach the mat.",
     "Walk your hands forward into a plank position, keeping your core braced and body in a straight line.",
@@ -4547,6 +4598,20 @@ function getTodayWorkoutProgress() {
   return { total, done, percent };
 }
 
+function normalizeExerciseIdForLookup(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  const slug = raw.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const aliases = {
+    "timed-exercise": "session-length",
+    "timed": "session-length",
+    "session-length": "session-length",
+    "session-lengths": "session-length",
+    "session": "session-length"
+  };
+  return aliases[raw] || aliases[slug] || slug || raw;
+}
+
 function getExerciseById(exerciseId) {
-  return exercises.find((exercise) => exercise.id === exerciseId) || null;
+  const id = normalizeExerciseIdForLookup(exerciseId);
+  return exercises.find((exercise) => normalizeExerciseIdForLookup(exercise.id) === id) || null;
 }

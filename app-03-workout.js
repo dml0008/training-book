@@ -155,11 +155,11 @@ function defaultRoutineExerciseFromHistory(exerciseId) {
 // Peloton BIKE metric only — the tread has no power meter, so it gets elevation
 // instead. Which fields a given exercise shows is decided by getCardioMetrics().
 const CARDIO_METRIC_META = {
-  output:    { label: "Total Output",     unit: "kJ",    step: "1"   },
-  avgPower:  { label: "Average Power",     unit: "watts", step: "1"   },
-  distance:  { label: "Distance",          unit: "mi",    step: "0.1" },
-  elevation: { label: "Elevation Climbed", unit: "ft",    step: "1"   },
-  calories:  { label: "Calories",          unit: "kcal",  step: "1"   }
+  output:    { label: "Total output", labelWithUnit: "Total output (kJ)", unit: "kJ", step: "1" },
+  avgPower:  { label: "Avg output", labelWithUnit: "Avg output (watts)", unit: "watts", step: "1" },
+  distance:  { label: "Distance", labelWithUnit: "Distance (mi)", unit: "mi", step: "0.1" },
+  elevation: { label: "Elevation climbed", labelWithUnit: "Elevation climbed (ft)", unit: "ft", step: "1" },
+  calories:  { label: "Calories", labelWithUnit: "Calories (kcal)", unit: "kcal", step: "1" }
 };
 
 function getCardioMetrics(exerciseId) {
@@ -1340,7 +1340,7 @@ function renderLiveAddExercisePage() {
         <div>
           <p class="eyebrow">Add to workout</p>
           <h3>Add exercise</h3>
-          <p>Add it to this workout only. Search or filter, then tap an exercise.</p>
+          <p>Add it to this workout only. Work already logged stays logged.</p>
         </div>
       </div>
       <div class="live-add-controls">
@@ -1365,7 +1365,7 @@ function renderLiveAddExerciseSheet() {
         <div class="lw-sheet-head">
           <div>
             <h3>Add exercise</h3>
-            <p>Add it to this workout only.</p>
+            <p>Add it to this workout only. Work already logged stays logged.</p>
           </div>
           <button class="lw-sheet-close" type="button" data-action="close-live-add" aria-label="Close add exercise">&times;</button>
         </div>
@@ -1606,6 +1606,44 @@ function renderLiveMuscleBadge(ex) {
   return renderMuscleBadge(ex.exerciseId, "lw-hero-muscle-badge", `Muscles worked: ${ex.area || ex.name}`);
 }
 
+function completedUnitCount(ex) {
+  if (ex.type === "cardio") return ex.cardioDone ? 1 : 0;
+  if (ex.type === "sport") return ex.sportDone ? 1 : 0;
+  return activeUnits(ex).filter((unit) => unit.done).length;
+}
+
+function unitHasEnteredWork(ex, unit) {
+  if (!unit) return false;
+  if ((unit.notes || "").trim()) return true;
+  if (Number.isFinite(unit.difficulty) && unit.difficulty > 0) return true;
+  if (ex.type === "timed") return Number(unit.seconds) !== Number(ex.holdSeconds);
+  return Boolean(unit.touchedWeight || unit.touchedReps);
+}
+
+function formatSkipUnitMessage(ex, index) {
+  const unitWord = ex.type === "timed" ? "hold" : "set";
+  const doneBefore = completedUnitCount(ex);
+  const kept = doneBefore
+    ? `The ${doneBefore} completed ${unitWord}${doneBefore === 1 ? "" : "s"} before this stay logged.`
+    : `No completed ${unitWord}s have been logged yet.`;
+  return `${kept} This ${unitWord} will not be saved.`;
+}
+
+function formatSkipExerciseMessage(ex) {
+  const logged = isExerciseLogged(ex);
+  if (!logged) {
+    return "No work has been logged for this exercise yet. It will be marked skipped for this workout.";
+  }
+  if (ex.type === "cardio" || ex.type === "sport") {
+    return "The completed duration you marked done will stay logged. Skipping moves you to the next exercise.";
+  }
+  const unitWord = ex.type === "timed" ? "hold" : "set";
+  const done = completedUnitCount(ex);
+  const total = activeUnits(ex).length;
+  const remaining = Math.max(0, total - done);
+  return `${done} completed ${unitWord}${done === 1 ? "" : "s"} stay logged. The remaining ${remaining} ${unitWord}${remaining === 1 ? "" : "s"} are skipped.`;
+}
+
 function renderFocusedExercise() {
   const exercises = activeWorkout.exercises;
   const i = activeWorkout.currentIndex;
@@ -1622,6 +1660,7 @@ function renderFocusedExercise() {
       : clampNumber(activeWorkout.currentSet, 0, units.length);
   }
   const nextLabel = getNextExerciseLabel();
+  const isWrapPage = (ex.type === "strength" || ex.type === "timed") && activeWorkout.currentSet >= activeUnits(ex).length;
 
   // If a guided rest is mid-countdown but we've moved to a different exercise,
   // drop it so it can't bleed onto the wrong screen.
@@ -1690,7 +1729,7 @@ function renderFocusedExercise() {
           ${renderEffortControl(ex, s)}
           ${renderRestHint(ex)}
           <div class="lw-setpage-actions">
-            <button class="lw-skip" type="button" data-action="skip-set">Skip hold</button>
+            <button class="lw-skip" type="button" data-action="skip-set">Skip this hold</button>
             <button class="primary-button lw-complete btn-ico" type="button" data-action="complete-set">${getUiIcon("check")}Complete hold</button>
           </div>
         </div>
@@ -1725,9 +1764,12 @@ function renderFocusedExercise() {
           const meta = CARDIO_METRIC_META[m];
           const field = liveCardioField(m);
           return `
-          <label class="lw-field">
-            <input type="number" inputmode="decimal" min="0" step="${meta.step}" value="${escapeHtml(ex[field] || "")}" data-action="cardio-stat" data-field="${field}" aria-label="${escapeHtml(`${meta.label} in ${meta.unit}`)}" placeholder="0">
-            <span>${escapeHtml(meta.unit)}</span>
+          <label class="lw-cardio-stat-field">
+            <span class="lw-stat-label">${escapeHtml(meta.labelWithUnit)}</span>
+            <span class="field-with-unit">
+              <input type="number" inputmode="decimal" min="0" step="${meta.step}" value="${escapeHtml(ex[field] || "")}" data-action="cardio-stat" data-field="${field}" aria-label="${escapeHtml(meta.labelWithUnit)}" placeholder="0">
+              <span class="field-unit">${escapeHtml(meta.unit)}</span>
+            </span>
           </label>`;
         }).join("");
         return `
@@ -1823,7 +1865,7 @@ function renderFocusedExercise() {
           ${renderEffortControl(ex, s)}
           ${renderRestHint(ex)}
           <div class="lw-setpage-actions">
-            <button class="lw-skip" type="button" data-action="skip-set">Skip set</button>
+            <button class="lw-skip" type="button" data-action="skip-set">Skip this set</button>
             <button class="primary-button lw-complete btn-ico" type="button" data-action="complete-set">${getUiIcon("check")}Complete set</button>
           </div>
         </div>
@@ -1865,8 +1907,8 @@ function renderFocusedExercise() {
       <div class="lw-next-row">
         <button class="primary-button lw-next" type="button" data-action="lw-next">${nextLabel}</button>
       </div>`}
-      <div class="lw-toolbar">
-        <button class="quiet-button small-button btn-ico danger-text" type="button" data-action="skip-exercise">${getUiIcon("x")}Skip exercise</button>
+      <div class="lw-toolbar${isWrapPage ? " is-single" : ""}">
+        ${isWrapPage ? "" : `<button class="quiet-button small-button btn-ico danger-text" type="button" data-action="skip-exercise">${getUiIcon("x")}Skip this exercise</button>`}
         <button class="quiet-button small-button btn-ico" type="button" data-action="open-live-add">${getUiIcon("plus-circle")}Add exercise</button>
       </div>
       ${renderEditTargetsSheet(ex)}
@@ -2609,6 +2651,16 @@ async function handleTodayWorkoutClick(event) {
   if ((action === "complete-set" || action === "skip-set") && exercise) {
     const s = activeWorkout.currentSet;
     const unit = activeUnits(exercise)[s];
+    if (action === "skip-set" && unitHasEnteredWork(exercise, unit)) {
+      const unitWord = exercise.type === "timed" ? "hold" : "set";
+      const ok = await showConfirmModal({
+        title: `Skip this ${unitWord}?`,
+        message: formatSkipUnitMessage(exercise, s),
+        confirmLabel: `Skip ${unitWord}`,
+        danger: false
+      });
+      if (!ok) return;
+    }
     if (unit) unit.done = action === "complete-set";
     activeWorkout.effortOpenKey = null;
     if (exercise.type === "timed") stopTimer();
@@ -2762,7 +2814,7 @@ async function handleTodayWorkoutClick(event) {
   if (action === "skip-exercise" && exercise) {
     const ok = await showConfirmModal({
       title: `Skip ${exercise.name}?`,
-      message: "This skips the whole exercise for this workout. You can still review it in the finish screen.",
+      message: formatSkipExerciseMessage(exercise),
       confirmLabel: "Skip exercise",
       danger: false
     });

@@ -36,6 +36,9 @@ const MUSCLE_FIGURE_GROUP_LABELS = {
 function getExerciseMuscleWeights(lib) {
   const weights = {};
   if (!lib) return weights;
+  if (lib.id === "soccer") {
+    return { quads: 0.75, calves: 0.65, hamstrings: 0.45, glutes: 0.45, abs: 0.25 };
+  }
   if (lib.primaryMuscle === "full body") {
     MUSCLE_FIGURE_GROUP_ORDER.forEach((g) => { weights[g] = 0.3; });
   } else {

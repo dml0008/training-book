@@ -894,6 +894,10 @@ body.in-workout .today-panel {
   border-top: 1px solid var(--line);
 }
 
+.lw-toolbar.is-single {
+  grid-template-columns: 1fr;
+}
+
 .lw-live-note,
 .lw-sport-notes,
 .lw-subtype {
@@ -1536,6 +1540,41 @@ body.in-workout .today-panel {
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 8px;
   padding-bottom: 4px;
+}
+
+.lw-cardio-stat-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lw-stat-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.lw-cardio-stat-field input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  text-align: center;
+  padding: 8px 6px;
+  -moz-appearance: textfield;
+}
+
+.lw-cardio-stat-field input::-webkit-outer-spin-button,
+.lw-cardio-stat-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .lw-cardio-stat-hint {
