@@ -1,20 +1,19 @@
-// Mirrors choosePerson() in ai-fitness-coach/functions/index.js so the manual
-// "Copy prompt" packet knows whose equipment facts to include. cloudUser is a
-// global set in app-12-bootstrap.js's auth listener (declared app-01-core.js).
-function getReviewPacketPerson() {
-  const label = `${cloudUser?.name || ""} ${cloudUser?.email || ""}`.toLowerCase();
-  if (label.includes("shaina")) return "Shaina";
-  if (label.includes("daniel")) return "Daniel";
-  return "Generic";
-}
-
-// Per-person equipment/location facts for the manual "Copy prompt" packet.
-// Source of truth for these facts is the private docs in ai-fitness-coach/ —
-// keep this in sync with Daniel's and Shaina's current-goals.md Equipment
-// sections whenever equipment changes. Generic (unrecognized user) gets no
-// invented equipment — the packet just prompts the AI to ask, as before.
-function getReviewPacketEquipmentLines(person) {
-  return [];
+// Equipment, location and limitation guidance for the manual "Copy prompt"
+// packet. This file is PUBLIC: never hard-code anyone's health notes, schedule,
+// locations or equipment here. Personal context belongs in the signed-in user's
+// own plan notes, which are private and are included under ACTIVE PLAN below.
+function getReviewPacketEquipmentLines() {
+  return [
+    "MY EQUIPMENT & TRAINING LOCATIONS:",
+    "- Any details I've saved are in the ACTIVE PLAN notes below. If they don't cover it, ask",
+    "  me before planning: where I'm training this week, what equipment each place has, and",
+    "  any pain, injuries or movements to avoid.",
+    "- Do not assume equipment I haven't confirmed, and do not program around a limitation by",
+    "  guessing. Ask me first.",
+    "- Routines in CURRENT ROUTINES below may be tagged [Home], [Gym], or [Home or gym] — use",
+    "  that tag to know where each one happens, and update it if we change the location.",
+    ""
+  ];
 }
 
 function generateReviewPacket() {
@@ -26,7 +25,6 @@ function generateReviewPacket() {
   const library = Array.isArray(data.library) ? data.library : exercises;
   const bodyWeights = Array.isArray(data.bodyWeights) ? data.bodyWeights.slice() : [];
   const weightTarget = typeof data.weightTarget === "number" ? data.weightTarget : null;
-  const person = getReviewPacketPerson();
 
   packet.push("=== TRAINING BOOK — AI COACH HANDOFF ===");
   packet.push(`Exported: ${new Date().toISOString()}`);
@@ -91,7 +89,7 @@ function generateReviewPacket() {
   packet.push("- Skipped exercises are marked skipped in History; coach around repeated skips.");
   packet.push("");
 
-  getReviewPacketEquipmentLines(person).forEach((line) => packet.push(line));
+  getReviewPacketEquipmentLines().forEach((line) => packet.push(line));
 
   packet.push("ACTIVE PLAN:");
   packet.push(`name: ${activePlan.name || "Current Training Plan"}`);

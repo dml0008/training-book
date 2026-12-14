@@ -1,4 +1,4 @@
-const CACHE_NAME = "training-book-shell-v102";
+const CACHE_NAME = "training-book-shell-v103";
 const STATIC_ASSETS = [
   "manifest.webmanifest",
   "icons/icon.svg",
